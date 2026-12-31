@@ -1,20 +1,22 @@
 ﻿# Inventory Tracker
 
-A PostgreSQL-based Inventory Management System designed for an electronics business operating across multiple warehouses. The project focuses on relational database design, inventory tracking, purchase order management, stock movement analysis, and business reporting.
+A PostgreSQL-based Inventory Management System designed to manage products, suppliers, warehouses, purchase orders, and stock movements for an electronics business.
 
 ## Internship Details
 
 - **Intern Name:** Janhavi Vasant Geete
 - **Intern ID:** CIS1080
-- **Internship Duration:** 4 weeks
-- **Project Title:** Inventory Tracker (SQL)
+- **Internship Duration:** 4 Weeks
+- **Project Name:** Inventory Tracker (SQL)
 
 ## Technology Stack
 
-- PostgreSQL 19
-- SQL
-- PowerShell
-- Git and GitHub
+- **Database:** PostgreSQL 19
+- **Query Language:** SQL
+- **Procedural Language:** PL/pgSQL
+- **Database Administration:** pgAdmin 4
+- **Version Control:** Git and GitHub
+- **Automation:** PowerShell
 
 ## Key Features
 
@@ -29,75 +31,107 @@ A PostgreSQL-based Inventory Management System designed for an electronics busin
 - Reusable database views
 - Version-controlled database migrations
 
+### Stock Operations
+
+The project includes three PostgreSQL PL/pgSQL functions for managing inventory stock:
+
+| Function | Description |
+|---|---|
+| `receive_stock()` | Adds received stock and records an IN movement. |
+| `issue_stock()` | Issues stock after checking availability and records an OUT movement. |
+| `adjust_stock()` | Increases or decreases existing stock and records an adjustment movement. |
+
+**Validation and transaction safety:**
+
+- Rejects zero or negative quantities.
+- Checks inventory availability before issuing or decreasing stock.
+- Uses row-level locking (`FOR UPDATE`) to protect concurrent stock operations.
+- Automatically records stock movements.
+- Raises exceptions for invalid operations.
+
 ## Database Architecture
 
-The database consists of eight relational tables:
+The database consists of eight main relational tables:
 
-1. `categories` – Stores product categories.
-2. `products` – Stores product details, pricing, and reorder levels.
-3. `suppliers` – Maintains supplier information.
-4. `warehouses` – Stores warehouse details and capacity.
-5. `inventory` – Tracks product quantities across warehouses.
-6. `purchase_orders` – Maintains supplier purchase orders.
-7. `purchase_order_items` – Stores individual products in purchase orders.
-8. `stock_movements` – Records incoming, outgoing, and adjustment transactions.
+1. **categories** – Stores product categories.
+2. **products** – Stores product details, pricing, SKU, and reorder levels.
+3. **suppliers** – Stores supplier information and contact details.
+4. **warehouses** – Stores warehouse details and locations.
+5. **inventory** – Tracks product quantities across warehouses.
+6. **purchase_orders** – Stores purchase order information and status.
+7. **purchase_order_items** – Stores individual products and quantities associated with purchase orders.
+8. **stock_movements** – Maintains a record of stock receipts, issues, and adjustments.
 
-The database uses primary keys, foreign keys, unique constraints, check constraints, identity columns, and indexes to maintain data integrity and improve query performance.
+The database uses primary keys, foreign keys, unique constraints, CHECK constraints, and indexes to maintain data integrity and improve query performance.
 
 ## SQL Implementation
 
 ### Database Schema
 
+The database schema includes:
+
 - Eight relational tables.
 - Primary and foreign key relationships.
-- Composite primary key for inventory records.
-- Data validation using CHECK constraints.
-- Eight indexes for frequently queried columns.
+- Composite primary key for inventory.
+- Unique constraints for product SKUs and relevant entity names.
+- CHECK constraints for prices, quantities, order statuses, and stock movements.
+- Indexes on frequently queried columns.
 
 ### Sample Data
 
-The project includes sample records for:
+The database contains sample records representing an electronics inventory business:
 
 - 6 product categories
+- 10 products
 - 4 suppliers
 - 3 warehouses
-- 10 products
 - 17 inventory records
 - 4 purchase orders
 - 7 purchase order items
-- 6 stock movements
+- 6 stock movement records
 
 ### Business Reports
 
-The `database/queries/business_reports.sql` file contains 10 business-oriented SQL queries covering:
+The project includes SQL queries for business reporting and inventory analysis, covering:
 
-- Products and their categories
-- Current stock by warehouse
-- Low-stock products
-- Inventory valuation
-- Warehouse-wise stock valuation
-- Supplier purchase order history
-- Purchase order totals
-- Top five products by inventory value
-- Stock movement analysis
-- Out-of-stock products
+- Product and category information.
+- Supplier details.
+- Warehouse inventory.
+- Total stock and inventory valuation.
+- Low-stock and out-of-stock products.
+- Purchase order analysis.
+- Stock movement history.
+- Product availability across warehouses.
 
 ### Database Views
 
-Three reusable views are implemented:
+Three reusable SQL views are implemented:
 
-- `v_current_inventory`
-- `v_product_stock_summary`
-- `v_warehouse_stock_summary`
+| View | Description |
+|---|---|
+| `v_current_inventory` | Displays current inventory by product and warehouse. |
+| `v_product_stock_summary` | Displays total stock and inventory value per product. |
+| `v_warehouse_stock_summary` | Displays total stock and stock value per warehouse. |
+
+### Stored Functions
+
+Three PL/pgSQL functions implement inventory operations:
+
+- `receive_stock()` – Receives stock into a warehouse.
+- `issue_stock()` – Issues available stock from a warehouse.
+- `adjust_stock()` – Performs stock increases and decreases.
+
+Each function updates the inventory table and records the corresponding stock movement.
 
 ## Database Migrations
 
 The project includes version-controlled SQL migrations and a PowerShell migration runner.
 
-Migration files:
+### Migration Files
 
 - `V001__create_inventory_schema.sql` – Creates the database tables and indexes.
 - `V002__create_inventory_views.sql` – Creates the inventory reporting views.
+- `V003__create_stock_operations.sql` – Creates the stock operation functions.
 
 The migration runner (`scripts/run-migrations.ps1`) provides:
 
@@ -117,7 +151,7 @@ powershell -ExecutionPolicy Bypass -File ".\scripts\run-migrations.ps1" -Databas
 
 The runner prompts for PostgreSQL authentication when required.
 
-**Note:** The initial schema migration is intended for a fresh database. Do not run it against an existing database that already contains the project tables.
+**Note:** The initial schema migration is intended for a fresh database. Do not run it against an existing database that already contains the project tables unless its migration history has been correctly reconciled.
 
 ## Project Structure
 
@@ -126,7 +160,10 @@ inventory-tracker-sql/
 ├── database/
 │   ├── migrations/
 │   │   ├── V001__create_inventory_schema.sql
-│   │   └── V002__create_inventory_views.sql
+│   │   ├── V002__create_inventory_views.sql
+│   │   └── V003__create_stock_operations.sql
+│   ├── procedures/
+│   │   └── stock_operations.sql
 │   ├── schema/
 │   │   └── schema.sql
 │   ├── seed/
@@ -146,27 +183,32 @@ inventory-tracker-sql/
 
 ## Database Concepts Demonstrated
 
-- Relational database design and normalization
-- Primary and foreign key relationships
-- SQL joins and subqueries
-- Aggregate functions and grouping
-- Constraints and indexes
-- Database views
-- Transactions and ACID properties
-- Version-controlled database migrations
-- Data integrity and business reporting
+- Relational database design and normalization.
+- Primary and foreign key relationships.
+- SQL joins and subqueries.
+- Aggregate functions and grouping.
+- Constraints and indexes.
+- Database views.
+- PL/pgSQL stored functions.
+- Transactions and ACID properties.
+- Row-level locking.
+- Version-controlled database migrations.
+- Data integrity and business reporting.
 
 ## Migration Verification
 
-The migration system was tested against a separate PostgreSQL database.
+The migration system was tested against PostgreSQL 19.
 
-- V001 successfully created all eight tables and eight indexes.
-- V002 successfully created all three views.
-- Both migrations were recorded in `schema_migrations`.
-- Re-running the migration runner correctly skipped previously applied migrations.
+- Verified the existing database schema, constraints, and indexes.
+- Verified all three inventory reporting views.
+- Confirmed all three stock operation functions.
+- Successfully applied V003 through the PowerShell migration runner in a separate test database.
+- Verified that all three migration records were stored in `schema_migrations`.
+- Confirmed that previously applied migrations are skipped correctly.
+- Verified that the main project database skips all three recorded migrations without recreating existing objects.
 
 ## Project Status
 
-Under development. Database schema, sample data, business reports, views, ER documentation, and automated migration execution have been implemented and verified.
+The database schema, sample data, business reports, inventory views, ER documentation, stock operation functions, and automated migration system have been implemented and verified.
 
-Further development will focus on stored procedures, inventory operations, and SQL testing.
+Further development will focus on comprehensive SQL testing and final project documentation.
