@@ -1,4 +1,4 @@
-﻿# Inventory Tracker
+﻿# Inventory Tracker SQL
 
 A PostgreSQL-based Inventory Management System designed to manage products, suppliers, warehouses, purchase orders, and stock movements for an electronics business.
 
@@ -30,6 +30,9 @@ A PostgreSQL-based Inventory Management System designed to manage products, supp
 - Warehouse-wise inventory reporting
 - Reusable database views
 - Version-controlled database migrations
+- Automated database integrity testing
+- Stock operation validation and testing
+- SQL query performance analysis
 
 ### Stock Operations
 
@@ -153,6 +156,70 @@ The runner prompts for PostgreSQL authentication when required.
 
 **Note:** The initial schema migration is intended for a fresh database. Do not run it against an existing database that already contains the project tables unless its migration history has been correctly reconciled.
 
+## Automated Testing
+
+The project includes three SQL test suites to validate database integrity, stock operations, and query performance.
+
+### 1. Database Integrity Tests
+
+File: `tests/database_integrity_test.sql`
+
+Validates database constraints and data integrity, including:
+
+- Duplicate category, product SKU, supplier email, and warehouse name rejection.
+- Invalid foreign key references.
+- Negative and zero quantity rejection.
+- Invalid prices and reorder levels.
+- Invalid purchase order statuses and dates.
+- Invalid stock movement types and adjustment directions.
+- NULL value rejection for required fields.
+
+### 2. Stock Operations Tests
+
+File: `tests/stock_operations_test.sql`
+
+Tests the three stock operation functions, including:
+
+- Successful stock receipt.
+- Successful stock issue.
+- Stock increase and decrease adjustments.
+- Rejection of invalid quantities and references.
+- Insufficient stock validation.
+- Missing inventory handling.
+- Stock movement recording.
+
+### 3. Query Performance Tests
+
+File: `tests/query_performance_test.sql`
+
+Uses PostgreSQL `EXPLAIN ANALYZE` to examine query execution plans and execution times for inventory and business reporting queries.
+
+### Running the Tests
+
+Execute the following commands from the project root using PostgreSQL 19:
+
+**Stock operations tests:**
+
+```powershell
+& "C:\Program Files\PostgreSQL\19\bin\psql.exe" -U postgres -d inventory_tracker -v ON_ERROR_STOP=1 -P pager=off -f ".\tests\stock_operations_test.sql"
+```
+
+**Database integrity tests:**
+
+```powershell
+& "C:\Program Files\PostgreSQL\19\bin\psql.exe" -U postgres -d inventory_tracker -v ON_ERROR_STOP=1 -P pager=off -f ".\tests\database_integrity_test.sql"
+```
+
+**Query performance tests:**
+
+```powershell
+& "C:\Program Files\PostgreSQL\19\bin\psql.exe" -U postgres -d inventory_tracker -v ON_ERROR_STOP=1 -P pager=off -f ".\tests\query_performance_test.sql"
+```
+
+The first two test suites use transactions and roll back their temporary test changes.
+
+All three test suites have been executed successfully against the project database.
+
 ## Project Structure
 
 ```text
@@ -177,6 +244,10 @@ inventory-tracker-sql/
 │       └── er-diagram.md
 ├── scripts/
 │   └── run-migrations.ps1
+├── tests/
+│   ├── database_integrity_test.sql
+│   ├── query_performance_test.sql
+│   └── stock_operations_test.sql
 ├── .gitignore
 └── README.md
 ```
@@ -194,6 +265,8 @@ inventory-tracker-sql/
 - Row-level locking.
 - Version-controlled database migrations.
 - Data integrity and business reporting.
+- Automated database testing.
+- Query execution plan analysis.
 
 ## Migration Verification
 
@@ -209,6 +282,18 @@ The migration system was tested against PostgreSQL 19.
 
 ## Project Status
 
-The database schema, sample data, business reports, inventory views, ER documentation, stock operation functions, and automated migration system have been implemented and verified.
+**Completed and tested.**
 
-Further development will focus on comprehensive SQL testing and final project documentation.
+The Inventory Tracker SQL project includes:
+
+- Relational database schema with eight tables.
+- Sample inventory data and business reporting queries.
+- Three reusable database views.
+- Three PL/pgSQL stock operation functions.
+- Version-controlled database migrations.
+- Automated database integrity and constraint tests.
+- Automated stock operation tests.
+- Query performance analysis using `EXPLAIN ANALYZE`.
+- ER diagram documentation.
+
+All three SQL test suites have been executed successfully against PostgreSQL 19.
